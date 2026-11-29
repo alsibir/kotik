@@ -1,0 +1,22 @@
+---
+import type {posts} from '../data/extras';
+import type {Lang} from '../data/ui';
+import {formatLabel} from '../data/publications';
+
+interface Props {
+  articles: ReturnType<typeof posts>;
+  href: (path: string) => string;
+  lang: Lang;
+}
+const {articles, href, lang} = Astro.props;
+---
+<div class="grid">
+  {articles.map(post => (
+    <a class="card" data-publication data-category={post.category} data-kind={post.kind} href={href('blog/' + post.id)}>
+      <span class="number">{post.tag} · {formatLabel(lang, post.kind)}</span>
+      <h3>{post.title}</h3>
+      <p>{post.intro}</p>
+      {post.date && <time class="meta" datetime={post.date}>{new Intl.DateTimeFormat(lang, {dateStyle:'medium', timeZone:'UTC'}).format(new Date(post.date))}</time>}
+    </a>
+  ))}
+</div>

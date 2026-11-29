@@ -1,0 +1,83 @@
+---
+import PublicationCards from './PublicationCards.astro';
+import type {posts} from '../data/extras';
+import type {Lang} from '../data/ui';
+import {categories, categoryLabel, formatLabel, local, type Category} from '../data/publications';
+
+interface Props {
+  articles: ReturnType<typeof posts>;
+  href: (path: string) => string;
+  lang: Lang;
+}
+const {articles, href, lang} = Astro.props;
+const label = (ru: string, en: string, cs: string) => local(lang, ru, en, cs);
+const active = (Object.keys(categories) as Category[]).filter(category => articles.some(post => post.category === category));
+const history = ['history', 'military-history'] as const;
+---
+<form id="publication-filters" class="filters">
+  <label>{label('Рубрика', 'Subject', 'Rubrika')}
+    <select name="category">
+      <option value="">{label('Все рубрики', 'All subjects', 'Všechny rubriky')}</option>
+      {active.map(category => category === 'history' || category === 'military-history' ? null :
+        <option value={category}>{categoryLabel(lang, category)}</option>)}
+      {history.some(category => active.includes(category)) &&
+        <optgroup label={label('История', 'History', 'Dějiny')}>
+          {history.filter(category => active.includes(category)).map(category =>
+            <option value={category}>{categoryLabel(lang, category)}</option>)}
+        </optgroup>}
+    </select>
+  </label>
+  <label>{label('Формат', 'Format', 'Formát')}
+    <select name="kind">
+      <option value="">{label('Все форматы', 'All formats', 'Všechny formáty')}</option>
+      <option value="article">{formatLabel(lang, 'article')}</option>
+      <option value="note">{formatLabel(lang, 'note')}</option>
+    </select>
+  </label>
+  <noscript><p>{label('Фильтры доступны при включённом JavaScript. Ниже приведены все публикации.', 'Enable JavaScript to filter. All publications appear below.', 'Pro filtrování povolte JavaScript. Níže jsou všechny publikace.')}</p></noscript>
+</form>
+<p id="publication-empty" role="status" hidden>{label('Материалов с такими параметрами пока нет.', 'No publications match these filters.', 'Zvoleným filtrům neodpovídá žádná publikace.')}</p>
+<PublicationCards {articles} {href} {lang} />
+
+<style>
+  form { flex-wrap: wrap; }
+  label { display: flex; flex-direction: column; gap: .3rem; }
+  select { max-width: 100%; }
+  :global([data-publication][hidden]) { display: none; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#publication-filters');
+  if (form) {
+    const category = form.elements.namedItem('category') as HTMLSelectElement;
+    const kind = form.elements.namedItem('kind') as HTMLSelectElement;
+    const cards = document.querySelectorAll<HTMLElement>('[data-publication]');
+    const empty = document.querySelector<HTMLElement>('#publication-empty')!;
+    const filter = () => {
+      let matches = 0;
+      for (const card of cards) {
+        card.hidden = Boolean(
+          (category.value && card.dataset.category !== category.value) ||
+          (kind.value && card.dataset.kind !== kind.value)
+        );
+        if (!card.hidden) matches++;
+      }
+      empty.hidden = matches > 0;
+    };
+    const params = new URLSearchParams(location.search);
+    for (const control of [category, kind]) {
+      const value = params.get(control.name);
+      if (Array.from(control.options).some(option => option.value === value)) control.value = value!;
+    }
+    filter();
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('change', () => {
+      const url = new URL(location.href);
+      for (const control of [category, kind]) {
+        if (control.value) url.searchParams.set(control.name, control.value);
+        else url.searchParams.delete(control.name);
+      }
+      history.replaceState(null, '', url);
+      filter();
+    });
+  }
+</script>

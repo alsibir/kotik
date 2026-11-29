@@ -1,4 +1,6 @@
 ---
+import {posts} from '../../../data/extras';
+import {local} from '../../../data/publications';
 import Layout from '../../../layouts/Layout.astro';
 import ShssLessonNavigation from '../../../components/ShssLessonNavigation.astro';
 import ShssComic from '../../../components/ShssComic.astro';
@@ -80,6 +82,8 @@ const numberId=lessonNumber===null?'':format(lessonNumber);
 const lessonNavigation={ru:'Переход между уроками',en:'Lesson navigation',cs:'Přechod mezi lekcemi'}[lang];
 const lessonLink=(n:number)=>link(format(n)+(part?'/'+part:''));
 const fullOriginal=original(numberId+(part?'/'+part:''));
+const relatedPosts = posts(lang).filter(post => post.shss === lessonNumber);
+
 ---
 <Layout lang={lang} title={pageTitle} route={route} description={t.intro}>
  {lessonNumber===null?
@@ -115,6 +119,10 @@ const fullOriginal=original(numberId+(part?'/'+part:''));
      </a>)}
    </div>
    <ShssLessonNavigation lessonNumber={lessonNumber} label={lessonNavigation} lessonLabel={t.lesson} sectionTitle={sectionTitle} lessonLink={lessonLink} />
+   {relatedPosts.length > 0 && <section class="prose shss-text">
+     <h2>{local(lang, 'Почитать по теме', 'Further reading', 'Další četba k tématu')}</h2>
+     <ul>{relatedPosts.map(post => <li><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${lang}/blog/${post.id}/`}>{post.title}</a></li>)}</ul>
+   </section>}
    <p class="shss-notice">{lessonNumber<=9&&lang==='ru'?'Полный комплект: текст урока, четырёхстраничный комикс, контрольная работа и практический тренинг.':hasTextAndTest(lessonNumber)?'Текст урока и контрольная работа с тренингом опубликованы. Полноразмерный комикс по этой теме ещё готовится.':t.notice}</p>
   </> :
   <>

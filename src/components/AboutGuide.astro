@@ -1,0 +1,36 @@
+---
+import {local} from '../data/publications';
+import {ui, type Lang} from '../data/ui';
+
+interface Props { lang: Lang; href: (path: string) => string; }
+const {lang, href} = Astro.props;
+const t = ui[lang];
+const label = (ru: string, en: string, cs: string) => local(lang, ru, en, cs);
+const destinations = [
+  ['shss', label('Школа спокойной силы', 'School of Calm Strength', 'Škola klidné síly'),
+    label('28 уроков в удобном темпе. Откройте урок и выберите текст, комикс, контрольную работу или приёмы словесной борьбы.', '28 lessons at your own pace. Open a lesson and choose the text, comic, review or techniques.', '28 lekcí vlastním tempem. V lekci vyberte text, komiks, test nebo techniky.')],
+  ['blog', t.nav[2], label('Выберите предмет и формат. Здесь размещаются самостоятельные статьи, заметки и авторские записи.', 'Choose a subject and format. This is where standalone articles, notes and authored pieces are published.', 'Vyberte téma a formát. Sem patří samostatné články, poznámky a autorské příspěvky.')],
+  ['wiki', t.nav[0], label('Откройте базовое занятие по теме. Сюда подходят учебные объяснения с целью, примером и заданием.', 'Open a core lesson. This section holds explanations with a goal, example and exercise.', 'Otevřete základní lekci. Sem patří výklad s cílem, příkladem a úkolem.')],
+  ['practice', t.nav[1], label('Выполните упражнение к занятию. Укажите порядок действий и способ проверить результат.', 'Try a lesson exercise. An exercise includes steps and a way to check the result.', 'Vyzkoušejte cvičení k lekci. Cvičení má postup a způsob ověření výsledku.')],
+  ['projects', t.nav[3], label('Выберите самостоятельную работу с конкретным результатом, например речь или историческую справку. Здесь размещаются задания и проверенные итоговые работы.', 'Choose a project with a concrete outcome, such as a speech or historical report. Publish briefs and reviewed work here.', 'Vyberte práci s konkrétním výsledkem, třeba projev nebo historickou zprávu. Sem patří zadání a zkontrolované práce.')],
+  ['route', t.nav[4], label('Откройте план прохождения 12 занятий Учебника. Здесь задаётся порядок занятий.', 'Follow the 12 core lessons in order. This page sets the learning sequence.', 'Projděte 12 základních lekcí v pořadí. Tato stránka určuje jejich posloupnost.')],
+];
+---
+<h2>{label('Как пользоваться сайтом', 'How to use the site', 'Jak používat web')}</h2>
+<dl>
+  {destinations.map(([path, title, description]) => <><dt><a href={href(path)}>{title}</a></dt><dd>{description}</dd></>)}
+</dl>
+<p>{label('Поиск в шапке сайта помогает найти занятие или публикацию по ключевому слову.', 'Use the search at the top of the page to find a lesson or publication by keyword.', 'Vyhledávání v záhlaví najde lekci nebo článek podle klíčového slova.')}</p>
+
+<h2>{label('Как подготовить материал к публикации', 'How to prepare a publication', 'Jak připravit příspěvek')}</h2>
+<ol>
+  <li>{label('Выберите место по назначению материала. Для нового текста по предмету используйте «Статьи и заметки». Заметка раскрывает один вопрос на коротком примере. Статья даёт развёрнутое объяснение и, когда это уместно, упражнение или вопрос для обсуждения.', 'Choose the destination by purpose. Use Articles and notes for independent subject pieces. A note covers one question with a short example. An article explains the subject in more depth and may include an exercise or discussion question.', 'Zvolte oddíl podle účelu. Samostatné texty patří do Článků a poznámek. Poznámka řeší jednu otázku s krátkým příkladem. Článek téma rozvádí a může přidat cvičení nebo otázku k diskusi.')}</li>
+  <li>{label('Укажите заголовок, краткое описание, основную рубрику, формат, дату и фактическое авторство. Добавьте источники для цитат, исторических сведений и заимствованных материалов.', 'Include a title, introduction, main subject, format, date and actual authorship. Credit quotations, historical claims and reused materials.', 'Uveďte název, úvod, hlavní rubriku, formát, datum a skutečné autorství. Doplňte zdroje citací, historických údajů a převzatých materiálů.')}</li>
+  <li>{label('Добавьте ссылку на занятие, упражнение или проект, если публикация помогает с ним работать. При наличии нескольких тем укажите дополнительные метки. Публикуйте материал по одному постоянному адресу.', 'Link a relevant lesson, exercise or project. Use tags for secondary topics. Publish the piece at one permanent address.', 'Připojte související lekci, cvičení nebo projekt. Vedlejší témata označte štítky. Příspěvek zveřejněte na jedné stálé adrese.')}</li>
+  <li>{label('Перед выпуском взрослый редактор проверяет содержание, авторство, ссылки и отсутствие личных сведений. Для статьи используются одинаковые идентификаторы в русской, английской и чешской версиях.', 'An adult editor checks content, authorship, links and privacy before release. Use the same publication identifier in Russian, English and Czech.', 'Dospělý redaktor před vydáním ověří obsah, autorství, odkazy a ochranu soukromí. Ruská, anglická a česká verze mají stejný identifikátor.')}</li>
+</ol>
+<p>{label('Рабочий ритм — одна публикация в неделю с чередованием статей и заметок. Свежие материалы появляются на главной после выпуска.', 'Aim for one publication per week, alternating articles and notes. Newly released pieces appear on the homepage.', 'Doporučené tempo je jeden příspěvek týdně, se střídáním článků a poznámek. Nové příspěvky se zobrazí na hlavní stránce.')}</p>
+<style>
+  dt { font-weight: 700; }
+  dd { margin: 0 0 1rem; }
+</style>
