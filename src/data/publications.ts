@@ -12,6 +12,7 @@ export const categories = {
   literature: ['Литература', 'Literature', 'Literatura'],
   traditions: ['Культура и традиции', 'Culture and traditions', 'Kultura a tradice'],
   proverbs: ['Пословицы и поговорки', 'Proverbs and sayings', 'Přísloví a rčení'],
+  computers: ['Компьютеры и интернет', 'Computers and the internet', 'Počítače a internet'],
   art: ['Искусство', 'Art', 'Umění'],
 } satisfies Record<string, [string, string, string]>;
 
